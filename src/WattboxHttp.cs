@@ -264,7 +264,7 @@ namespace PepperDash.Essentials.Plugins.Wattbox.Lib
                 var serialHandler = UpdateSerial;
                 if (UpdateSerial != null) serialHandler(serial);
 
-                var result = xml.Element("outlet_status").Value;
+                var result = xml.Element("outlet_status").Value.TrimEnd(',', ' ', '\t', '\r', '\n');
 
                 var outletStatus = result.Split(',').Select(s => s == "1").ToList();
 
@@ -288,6 +288,10 @@ namespace PepperDash.Essentials.Plugins.Wattbox.Lib
         private static System.Collections.Generic.List<string> ParseOutletNamesByCommaSpace(string outletNamesRaw, int expectedCount)
         {
             var names = outletNamesRaw.Split(',').ToList();
+
+            // Drop extra delimiters before merging comma-containing names. A final outlet may be unnamed.
+            while (names.Count > expectedCount && names[names.Count - 1].Trim().Length == 0)
+                names.RemoveAt(names.Count - 1);
 
             if (expectedCount <= 0 || names.Count <= expectedCount)
                 return names.Select(s => s.Trim()).ToList();

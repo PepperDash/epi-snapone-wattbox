@@ -156,7 +156,8 @@ namespace Wattbox.Lib
 
             if (data.Contains("?OutletStatus="))
             {
-                var outletStatString = data.Substring(14);
+                // Only trim the tail. Empty fields in the middle still occupy an outlet index.
+                var outletStatString = data.Substring(14).TrimEnd(',', ' ', '\t', '\r', '\n');
                 Debug.Console(2, this, "state substring: {0}", outletStatString);
                 var outletStatusList = outletStatString.Split(',').Select(s => s == "1").ToList();
 
@@ -168,7 +169,7 @@ namespace Wattbox.Lib
 
             if (data.Contains("?OutletName="))
             {
-                var outletNameString = data.Substring(12);
+                var outletNameString = data.Substring(12).TrimEnd(',', ' ', '\t', '\r', '\n');
                 Debug.Console(2, this, "name substring: {0}", outletNameString);
 
                 // Names are wrapped in braces: {Name1},{Name2},...  A name may itself contain a
